@@ -1,3 +1,74 @@
-main {
-  padding: 2rem;
+#root {
+  min-height: 100vh;
+}
+
+.install-page {
+  box-sizing: border-box;
+  width: min(100%, 720px);
+  margin-inline: auto;
+  padding: max(32px, env(safe-area-inset-top)) 24px max(32px, env(safe-area-inset-bottom));
+}
+
+.app-icon {
+  display: block;
+  margin-bottom: 24px;
+  border-radius: 20px;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.install-page h1 {
+  max-width: 14ch;
+  margin: 0;
+  font-size: clamp(2.25rem, 9vw, 4rem);
+  line-height: 1.05;
+}
+
+.intro {
+  max-width: 52ch;
+  margin: 16px 0 32px;
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+.install-page section {
+  margin-top: 20px;
+  padding: 20px;
+  border: 1px solid #304148;
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.install-page h2 {
+  margin: 0 0 12px;
+  font-size: 1.2rem;
+}
+
+.install-page ol {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding-left: 24px;
+  color: var(--muted);
+}
+
+.install-page li {
+  padding-left: 4px;
+}
+
+.install-page strong {
+  color: var(--text);
+}
+
+.note {
+  margin-top: 24px;
+  color: var(--muted);
+  font-size: 0.9rem;
 }
