@@ -1,0 +1,5 @@
+# node and npm packages
+node_modules/
+
+# agentic context
+context/
