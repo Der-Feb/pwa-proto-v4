@@ -3,3 +3,6 @@ node_modules/
 
 # agentic context
 context/
+
+# compiled codes
+dist/
