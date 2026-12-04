@@ -1,4 +1,5 @@
 export interface DestinationSummary {
+  id: string
   slug: string
   name: string
   teaser: string
@@ -12,6 +13,7 @@ export const destinationBySlug = (slug: string | undefined) =>
 
 export const destinations: DestinationSummary[] = [
   {
+    id: '6af1f7d9-4c43-4b19-9e0a-7f6509f0ef21',
     slug: 'volcanoes',
     name: 'Volcanoes',
     teaser: 'Mountain landscapes and unforgettable nature.',
@@ -20,6 +22,7 @@ export const destinations: DestinationSummary[] = [
     coverUrl: '/content/volcanoes/cover.webp',
   },
   {
+    id: '6af1f7d9-4c43-4b19-9e0a-7f6509f0ef22',
     slug: 'nyungwe',
     name: 'Nyungwe',
     teaser: 'Step into a world of rich rainforest scenery.',
@@ -28,6 +31,7 @@ export const destinations: DestinationSummary[] = [
     coverUrl: '/content/nyungwe/cover.webp',
   },
   {
+    id: '6af1f7d9-4c43-4b19-9e0a-7f6509f0ef23',
     slug: 'akagera',
     name: 'Akagera',
     teaser: 'Explore the open savannah and remarkable wildlife.',
