@@ -6,3 +6,6 @@ context/
 
 # compiled codes
 dist/
+
+# bin
+*.mp4

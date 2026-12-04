@@ -27,6 +27,7 @@ function MediaPlayer({ src, title, poster }: MediaPlayerProps) {
         <source src={src} type="video/mp4" />
         Your browser does not support video playback.
       </video>
+      <p className="player-caption">Video preview · provenance and reuse rights pending confirmation</p>
       {message && <p className="player-status" role="status">{message}</p>}
     </div>
   )

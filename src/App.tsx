@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { BrowserRouter, Link, Route, Routes, useParams } from 'react-router-dom'
 import { destinations, destinationBySlug } from './data/destinations-data'
+import MediaPlayer from './components/MediaPlayer'
 import './App.css'
 
 interface SiteHeaderProps {
@@ -22,11 +23,11 @@ function SiteHeader({ cartCount }: SiteHeaderProps) {
   )
 }
 
-function DestinationArt({ slug, number }: { slug: string; number?: string }) {
+function DestinationArt({ slug, coverUrl, number }: { slug: string; coverUrl: string; number?: string }) {
   return (
-    <div className={`card-art destination-card-${slug}`} aria-hidden="true">
+    <div className={`card-art destination-card-${slug}`}>
+      <img src={coverUrl} alt="" loading="lazy" />
       {number && <span className="card-number">{number}</span>}
-      <span className="landscape-shape" />
     </div>
   )
 }
@@ -47,7 +48,7 @@ function ExplorePage() {
         <div className="destination-grid">
           {destinations.map((destination, index) => (
             <article className="destination-card" key={destination.slug}>
-              <DestinationArt slug={destination.slug} number={`0${index + 1}`} />
+              <DestinationArt slug={destination.slug} coverUrl={destination.coverUrl} number={`0${index + 1}`} />
               <div className="card-copy">
                 <p className="availability"><span className="availability-dot" />{destination.availability}</p>
                 <h3>{destination.name}</h3>
@@ -81,14 +82,15 @@ function DestinationDetailPage({ onAddToCart, cartSlugs }: DestinationDetailPage
   return (
     <section className="detail-page" aria-labelledby="detail-heading">
       <Link className="back-link" to="/">← Back to Explore</Link>
-      <DestinationArt slug={destination.slug} />
+      <DestinationArt slug={destination.slug} coverUrl={destination.coverUrl} />
       <div className="detail-copy">
         <p className="eyebrow">Rwanda · Destination preview</p>
         <h1 id="detail-heading">{destination.name}</h1>
         <p className="detail-teaser">{destination.teaser}</p>
+        <MediaPlayer src={destination.previewVideoUrl} title={`${destination.name} video preview`} />
         <div className="media-empty" role="status">
           <span className="availability-dot" />
-          <div><strong>Destination media is being prepared</strong><p>360° and VR viewing will appear here when verified media is available.</p></div>
+          <div><strong>VR media is not available yet</strong><p>This preview is a flat video. It will not open in 360° or VR mode.</p></div>
         </div>
         <button className="primary-action" type="button" onClick={() => onAddToCart(destination.slug)} disabled={isInCart}>
           {isInCart ? 'Added to cart' : 'Add VR experience to cart'}
