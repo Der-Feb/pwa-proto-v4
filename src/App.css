@@ -44,3 +44,16 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .install-guide, .detail-panel { max-width: 720px; margin: 60px auto; }
 .install-guide h2 { margin-bottom: 0; }
 .install-guide h2 + p { margin-top: 6px; color: var(--muted); }
+.header-actions { display: flex; gap: 10px; align-items: center; }
+.cart-link { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; color: var(--text); text-decoration: none; }
+.cart-link span { display: grid; width: 24px; height: 24px; place-items: center; border-radius: 50%; background: var(--accent); color: var(--bg); font-size: .8rem; font-weight: 750; }
+.primary-action { min-height: 48px; margin-top: 24px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--accent); color: var(--bg); font: inherit; font-weight: 750; cursor: pointer; }
+.primary-action:disabled { cursor: default; opacity: .72; }
+.primary-action:focus-visible, .text-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.cart-page { max-width: 760px; margin: 56px auto; }
+.cart-page h1 { margin: 0 0 24px; font-size: clamp(2.2rem, 8vw, 4rem); }
+.cart-items { margin: 24px 0; padding: 0; list-style: none; }
+.cart-items li { display: flex; justify-content: space-between; gap: 16px; padding: 20px 0; border-bottom: 1px solid #29383d; }
+.cart-items p { margin: 6px 0 0; color: var(--muted); }
+.text-button { min-height: 44px; border: 0; background: none; color: var(--accent); font: inherit; cursor: pointer; }
+.demo-notice { padding: 14px; border-radius: 12px; background: var(--surface); color: var(--muted); }

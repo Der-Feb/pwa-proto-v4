@@ -1,15 +1,23 @@
+import { useState } from 'react'
 import { BrowserRouter, Link, Route, Routes, useParams } from 'react-router-dom'
 import { destinations, destinationBySlug } from './data/destinations-data'
 import './App.css'
 
-function SiteHeader() {
+interface SiteHeaderProps {
+  cartCount: number
+}
+
+function SiteHeader({ cartCount }: SiteHeaderProps) {
   return (
     <header className="site-header">
       <Link className="brand" to="/" aria-label="Travol-X home">
         <img src="/icons/icon.svg" alt="" width="40" height="40" />
         <span>Travol-X</span>
       </Link>
-      <Link className="install-link" to="/install">Install</Link>
+      <nav className="header-actions" aria-label="Main navigation">
+        <Link className="cart-link" to="/cart">Cart <span>{cartCount}</span></Link>
+        <Link className="install-link" to="/install">Install</Link>
+      </nav>
     </header>
   )
 }
@@ -56,9 +64,15 @@ function ExplorePage() {
   )
 }
 
-function DestinationDetailPage() {
+interface DestinationDetailPageProps {
+  onAddToCart: (slug: string) => void
+  cartSlugs: string[]
+}
+
+function DestinationDetailPage({ onAddToCart, cartSlugs }: DestinationDetailPageProps) {
   const { slug } = useParams()
   const destination = destinationBySlug(slug)
+  const isInCart = destination ? cartSlugs.includes(destination.slug) : false
 
   if (!destination) {
     return <section className="detail-panel"><p className="eyebrow">Destination unavailable</p><h1>We couldn’t find that place.</h1><Link className="card-action" to="/">Back to Explore</Link></section>
@@ -76,7 +90,38 @@ function DestinationDetailPage() {
           <span className="availability-dot" />
           <div><strong>Destination media is being prepared</strong><p>360° and VR viewing will appear here when verified media is available.</p></div>
         </div>
+        <button className="primary-action" type="button" onClick={() => onAddToCart(destination.slug)} disabled={isInCart}>
+          {isInCart ? 'Added to cart' : 'Add VR experience to cart'}
+        </button>
       </div>
+    </section>
+  )
+}
+
+interface CartPageProps {
+  cartSlugs: string[]
+  onRemove: (slug: string) => void
+}
+
+function CartPage({ cartSlugs, onRemove }: CartPageProps) {
+  const cartDestinations = destinations.filter((destination) => cartSlugs.includes(destination.slug))
+  return (
+    <section className="cart-page" aria-labelledby="cart-heading">
+      <p className="eyebrow">Your selection</p>
+      <h1 id="cart-heading">VR experience cart</h1>
+      {cartDestinations.length === 0 ? (
+        <div className="media-empty"><div><strong>Your cart is empty</strong><p>Choose a destination to add its VR experience.</p><Link className="card-action" to="/">Explore destinations</Link></div></div>
+      ) : (
+        <ul className="cart-items">
+          {cartDestinations.map((destination) => (
+            <li key={destination.slug}>
+              <div><strong>{destination.name}</strong><p>{destination.teaser}</p></div>
+              <button className="text-button" type="button" onClick={() => onRemove(destination.slug)}>Remove</button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="demo-notice">Checkout will be a simulation. No real payment will be taken.</p>
     </section>
   )
 }
@@ -93,15 +138,20 @@ function InstallPage() {
 }
 
 function App() {
+  const [cartSlugs, setCartSlugs] = useState<string[]>([])
+  const addToCart = (slug: string) => setCartSlugs((current) => current.includes(slug) ? current : [...current, slug])
+  const removeFromCart = (slug: string) => setCartSlugs((current) => current.filter((item) => item !== slug))
+
   return (
     <BrowserRouter>
       <main className="explore-page">
-        <SiteHeader />
+        <SiteHeader cartCount={cartSlugs.length} />
         <Routes>
           <Route path="/" element={<ExplorePage />} />
-          <Route path="/destinations/:slug" element={<DestinationDetailPage />} />
+          <Route path="/destinations/:slug" element={<DestinationDetailPage onAddToCart={addToCart} cartSlugs={cartSlugs} />} />
+          <Route path="/cart" element={<CartPage cartSlugs={cartSlugs} onRemove={removeFromCart} />} />
           <Route path="/install" element={<InstallPage />} />
-          <Route path="*" element={<DestinationDetailPage />} />
+          <Route path="*" element={<DestinationDetailPage onAddToCart={addToCart} cartSlugs={cartSlugs} />} />
         </Routes>
         <footer className="site-footer"><span>Explore Rwanda before you travel.</span><Link to="/install">Add to your home screen</Link></footer>
       </main>
