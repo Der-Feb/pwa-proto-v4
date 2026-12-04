@@ -1,74 +1,34 @@
-#root {
-  min-height: 100vh;
-}
-
-.install-page {
-  box-sizing: border-box;
-  width: min(100%, 720px);
-  margin-inline: auto;
-  padding: max(32px, env(safe-area-inset-top)) 24px max(32px, env(safe-area-inset-bottom));
-}
-
-.app-icon {
-  display: block;
-  margin-bottom: 24px;
-  border-radius: 20px;
-}
-
-.eyebrow {
-  margin: 0 0 8px;
-  color: var(--accent);
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.install-page h1 {
-  max-width: 14ch;
-  margin: 0;
-  font-size: clamp(2.25rem, 9vw, 4rem);
-  line-height: 1.05;
-}
-
-.intro {
-  max-width: 52ch;
-  margin: 16px 0 32px;
-  color: var(--muted);
-  font-size: 1.1rem;
-}
-
-.install-page section {
-  margin-top: 20px;
-  padding: 20px;
-  border: 1px solid #304148;
-  border-radius: 16px;
-  background: var(--surface);
-}
-
-.install-page h2 {
-  margin: 0 0 12px;
-  font-size: 1.2rem;
-}
-
-.install-page ol {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding-left: 24px;
-  color: var(--muted);
-}
-
-.install-page li {
-  padding-left: 4px;
-}
-
-.install-page strong {
-  color: var(--text);
-}
-
-.note {
-  margin-top: 24px;
-  color: var(--muted);
-  font-size: 0.9rem;
-}
+#root { min-height: 100vh; }
+.explore-page { width: min(100% - 40px, 1120px); margin: auto; padding: 20px 0 max(24px, env(safe-area-inset-bottom)); }
+.site-header, .brand, .section-heading, .site-footer { display: flex; align-items: center; justify-content: space-between; }
+.site-header { min-height: 48px; }
+.brand { justify-content: flex-start; gap: 10px; color: var(--text); font-weight: 750; text-decoration: none; }
+.brand img { border-radius: 12px; }
+.install-link, .site-footer a { color: var(--accent); font-weight: 650; text-decoration: none; }
+.install-link { padding: 10px 16px; border: 1px solid #43514b; border-radius: 999px; }
+.welcome { max-width: 760px; padding: clamp(48px, 10vw, 104px) 0 56px; }
+.eyebrow { margin: 0 0 10px; color: var(--accent); font-size: .76rem; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+.welcome h1 { max-width: 12ch; margin: 0; font-size: clamp(2.7rem, 9vw, 6rem); letter-spacing: -.055em; line-height: .98; }
+.welcome > p:last-child { max-width: 48ch; margin: 22px 0 0; color: var(--muted); font-size: clamp(1rem, 2vw, 1.2rem); }
+.section-heading { margin-bottom: 20px; align-items: end; }
+.section-heading h2 { margin: 0; font-size: clamp(1.6rem, 4vw, 2.25rem); letter-spacing: -.03em; }
+.destination-count { color: var(--muted); font-size: .85rem; }
+.destination-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.destination-card { overflow: hidden; border: 1px solid #29383d; border-radius: 18px; background: var(--surface); }
+.card-art { position: relative; height: clamp(145px, 22vw, 230px); overflow: hidden; background: radial-gradient(ellipse at 68% 28%, #d5a86c 0 5%, transparent 5.5%), linear-gradient(160deg, #58736c, #1a3535 60%, #101c1f); }
+.destination-card-nyungwe .card-art { background: linear-gradient(140deg, #92aa78, #385844 46%, #152b2a); }
+.destination-card-akagera .card-art { background: linear-gradient(165deg, #d1a35f, #7a6845 50%, #1c332e); }
+.card-number { position: absolute; top: 16px; left: 18px; color: #fff9; font-size: .8rem; font-weight: 700; }
+.landscape-shape { position: absolute; right: -8%; bottom: -37%; left: -8%; height: 85%; border-radius: 50% 50% 0 0; background: linear-gradient(145deg, #304d40, #11251f); transform: rotate(-4deg); }
+.destination-card-nyungwe .landscape-shape { background: linear-gradient(145deg, #627c50, #1e3b30); }
+.destination-card-akagera .landscape-shape { background: linear-gradient(145deg, #9c8354, #354739); }
+.card-copy { padding: 18px; }
+.availability { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; color: var(--muted); font-size: .75rem; }
+.availability-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.card-copy h3 { margin: 0; font-size: 1.45rem; }
+.teaser { min-height: 48px; margin: 8px 0 18px; color: var(--muted); }
+.card-action { display: inline-flex; min-height: 44px; align-items: center; gap: 10px; color: var(--accent); font-weight: 700; }
+.site-footer { gap: 16px; margin-top: 48px; padding-top: 20px; border-top: 1px solid #29383d; color: var(--muted); font-size: .85rem; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+@media (max-width: 700px) { .destination-grid { grid-template-columns: 1fr; } .destination-card { display: grid; grid-template-columns: minmax(100px, 36%) 1fr; } .card-art { height: 100%; min-height: 210px; } .card-copy { padding: 16px; } .teaser { min-height: auto; } }
+@media (max-width: 400px) { .explore-page { width: calc(100% - 32px); } .destination-card { grid-template-columns: 100px 1fr; } .card-art { min-height: 200px; } .site-footer { align-items: flex-start; flex-direction: column; } }
