@@ -1,8 +1,9 @@
 import { type FormEvent, useEffect, useState } from 'react'
 import { BrowserRouter, Link, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { Download, Moon, Plus, ShoppingCart, Sun, UserRound } from 'lucide-react'
+import { CreditCard, Download, Eye, Moon, Plus, ShoppingCart, Sun, Trash2, UserRound, X } from 'lucide-react'
 import { destinations, destinationBySlug } from './data/destinations-data'
 import MediaPlayer from './components/MediaPlayer'
+import { generateBrandedQr } from './services/generate-branded-qr-service'
 import './App.css'
 
 interface LocalUser {
@@ -15,6 +16,16 @@ interface LocalUser {
 
 const localUserKey = 'travolx-user'
 const localCartKey = 'travolx-cart'
+const localPurchasesKey = 'travolx-purchases'
+
+function readPurchases(): string[] {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(localPurchasesKey) ?? '[]')
+    return Array.isArray(value) && value.every((id) => typeof id === 'string') ? value : []
+  } catch {
+    return []
+  }
+}
 
 function readCart(): string[] {
   try {
@@ -187,6 +198,18 @@ function DestinationDetailPage({ onAddToCart, cartSlugs, isLoggedIn }: Destinati
   const { slug } = useParams()
   const destination = destinationBySlug(slug)
   const isInCart = destination ? cartSlugs.includes(destination.slug) : false
+  const [activeTab, setActiveTab] = useState<'details' | 'access'>('details')
+  const [accessQr, setAccessQr] = useState('')
+  const hasAccess = destination ? readPurchases().includes(destination.id) : false
+
+  useEffect(() => {
+    if (!destination || !hasAccess) {
+      setAccessQr('')
+      return
+    }
+    const url = `${window.location.origin}/vr/${destination.slug}`
+    void generateBrandedQr(url).then(setAccessQr).catch(() => setAccessQr(''))
+  }, [destination, hasAccess])
 
   if (!destination) {
     return <section className="detail-panel"><p className="eyebrow">Destination unavailable</p><h1>We couldn’t find that place.</h1><Link className="card-action" to="/">Back to Explore</Link></section>
@@ -203,6 +226,16 @@ function DestinationDetailPage({ onAddToCart, cartSlugs, isLoggedIn }: Destinati
         ))}
       </div>
       <DestinationArt slug={destination.slug} coverUrl={destination.coverUrl} />
+      <div className="destination-tabs" role="tablist" aria-label={`${destination.name} information`}>
+        <button type="button" role="tab" aria-selected={activeTab === 'details'} onClick={() => setActiveTab('details')}>Details</button>
+        {hasAccess && <button type="button" role="tab" aria-selected={activeTab === 'access'} onClick={() => setActiveTab('access')}>My access</button>}
+      </div>
+      {activeTab === 'access' && hasAccess ? <section className="saved-access" role="tabpanel">
+        <p className="eyebrow">Purchased experience</p>
+        <h2>{destination.name} in VR</h2>
+        {accessQr ? <img className="branded-qr-image" src={accessQr} alt={`Branded QR code to open ${destination.name} in VR`} /> : <p role="status">Preparing access QR…</p>}
+        <a href={`/vr/${destination.slug}`}>Open VR experience</a>
+      </section> : <div role="tabpanel">
       <div className="detail-copy">
         <p className="eyebrow">Rwanda · Destination preview</p>
         <h1 id="detail-heading">{destination.name}</h1>
@@ -210,6 +243,22 @@ function DestinationDetailPage({ onAddToCart, cartSlugs, isLoggedIn }: Destinati
         <MediaPlayer src={destination.previewVideoUrl} title={`${destination.name} video preview`} />
         <p className="destination-description">{destination.teaser} Take a closer look at the scenery in the preview video and decide whether this is a place you’d like to explore further. More verified destination details and VR access will be added as the experience grows.</p>
       </div>
+      </div>}
+    </section>
+  )
+}
+
+function VrExperiencePage() {
+  const { slug } = useParams()
+  const destination = destinationBySlug(slug)
+  if (!destination) return <section className="detail-panel"><h1>Experience unavailable</h1><p>This destination could not be found.</p><Link className="card-action" to="/">Back to Explore</Link></section>
+  return (
+    <section className="vr-page" aria-labelledby="vr-heading">
+      <Link className="back-link" to={`/destinations/${destination.slug}`}>← Back to {destination.name}</Link>
+      <p className="eyebrow">VR experience</p>
+      <h1 id="vr-heading">{destination.name}</h1>
+      {destination.previewVideoUrl ? <MediaPlayer src={destination.previewVideoUrl} title={`${destination.name} VR experience`} /> : <div className="media-empty" role="status"><strong>No asset available</strong><p>A video for this experience has not been added yet.</p></div>}
+      <p className="demo-notice">Open this page in a supported headset browser to continue.</p>
     </section>
   )
 }
@@ -217,10 +266,31 @@ function DestinationDetailPage({ onAddToCart, cartSlugs, isLoggedIn }: Destinati
 interface CartPageProps {
   cartSlugs: string[]
   onRemove: (slug: string) => void
+  user: LocalUser | null
 }
 
-function CartPage({ cartSlugs, onRemove }: CartPageProps) {
+function CartPage({ cartSlugs, onRemove, user }: CartPageProps) {
+  const [checkoutOpen, setCheckoutOpen] = useState(false)
+  const [isProcessing, setIsProcessing] = useState(false)
+  const [purchaseComplete, setPurchaseComplete] = useState(false)
+  const [qrCodes, setQrCodes] = useState<Record<string, string>>({})
   const cartDestinations = destinations.filter((destination) => cartSlugs.includes(destination.slug))
+
+  async function completePurchase() {
+    setIsProcessing(true)
+    window.setTimeout(async () => {
+      const codes: Record<string, string> = {}
+      for (const destination of cartDestinations) {
+        const url = `${window.location.origin}/vr/${destination.slug}`
+        codes[destination.slug] = await generateBrandedQr(url)
+      }
+      localStorage.setItem(localPurchasesKey, JSON.stringify(cartDestinations.map((destination) => destination.id)))
+      setQrCodes(codes)
+      setIsProcessing(false)
+      setPurchaseComplete(true)
+    }, 700)
+  }
+
   return (
     <section className="cart-page" aria-labelledby="cart-heading">
       <p className="eyebrow">Your selection</p>
@@ -228,16 +298,48 @@ function CartPage({ cartSlugs, onRemove }: CartPageProps) {
       {cartDestinations.length === 0 ? (
         <div className="media-empty"><div><strong>Your cart is empty</strong><p>Choose a destination to add its VR experience.</p><Link className="card-action" to="/">Explore destinations</Link></div></div>
       ) : (
+        <>
         <ul className="cart-items">
           {cartDestinations.map((destination) => (
             <li key={destination.slug}>
               <div><strong>{destination.name}</strong><p>{destination.teaser}</p></div>
-              <button className="text-button" type="button" onClick={() => onRemove(destination.slug)}>Remove</button>
+              <div className="cart-item-actions">
+                <Link className="cart-icon-action" to={`/destinations/${destination.slug}`} title={`View ${destination.name} details`} aria-label={`View ${destination.name} details`}><Eye aria-hidden="true" size={19} /><span>Details</span></Link>
+                <button className="cart-icon-action remove-cart-item" type="button" onClick={() => onRemove(destination.slug)} title="Remove from cart" aria-label={`Remove ${destination.name} from cart`}><Trash2 aria-hidden="true" size={19} /><span>Remove</span></button>
+              </div>
             </li>
           ))}
         </ul>
+        <button className="primary-action checkout-action" type="button" onClick={() => { setCheckoutOpen(true); setPurchaseComplete(false) }} disabled={!user}>
+          <CreditCard aria-hidden="true" size={19} />Continue to payment
+        </button>
+        </>
       )}
       <p className="demo-notice">Checkout will be a simulation. No real payment will be taken.</p>
+      {checkoutOpen && <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !isProcessing) setCheckoutOpen(false) }}>
+        <section className="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
+          <button className="modal-close" type="button" onClick={() => setCheckoutOpen(false)} aria-label="Close payment"><X size={20} /></button>
+          {purchaseComplete ? <>
+            <p className="eyebrow">Purchase complete</p><h2 id="checkout-title">You’re all set</h2>
+            <p>Your simulated payment was successful. No money was charged.</p>
+            <div className="purchase-qr-list">{cartDestinations.map((destination) => {
+              const url = `${window.location.origin}/vr/${destination.slug}`
+              return <article className="purchase-qr" key={destination.id}>
+                <h3>{destination.name}</h3>
+                {qrCodes[destination.slug] ? <img className="branded-qr-image" src={qrCodes[destination.slug]} alt={`Branded QR code opening ${destination.name} in VR`} /> : <p role="status">Preparing your QR code…</p>}
+                <a href={url}>{url}</a>
+              </article>
+            })}</div>
+            <button className="primary-action" type="button" onClick={() => setCheckoutOpen(false)}>Done</button>
+          </> : <>
+            <p className="eyebrow">Checkout</p><h2 id="checkout-title">Confirm your selection</h2>
+            <ul className="checkout-summary">{cartDestinations.map((destination) => <li key={destination.id}>{destination.name}</li>)}</ul>
+            <div className="saved-card"><CreditCard aria-hidden="true" size={20} /><span>•••• {user?.cardLastFour ?? '••••'} · {user?.cardExpiry ?? 'Saved card'}</span></div>
+            <p className="demo-notice">This is a simulated payment. Your card will not be charged.</p>
+            <button className="primary-action" type="button" onClick={completePurchase} disabled={isProcessing || !user}>{isProcessing ? 'Processing…' : 'Confirm simulated payment'}</button>
+          </>}
+        </section>
+      </div>}
     </section>
   )
 }
@@ -314,7 +416,8 @@ function App() {
         <Routes>
           <Route path="/" element={<ExplorePage />} />
           <Route path="/destinations/:slug" element={<DestinationDetailPage onAddToCart={addToCart} cartSlugs={cartSlugs} isLoggedIn={user !== null} />} />
-          <Route path="/cart" element={<CartPage cartSlugs={cartSlugs} onRemove={removeFromCart} />} />
+          <Route path="/cart" element={<CartPage cartSlugs={cartSlugs} onRemove={removeFromCart} user={user} />} />
+          <Route path="/vr/:slug" element={<VrExperiencePage />} />
           <Route path="/profile" element={<ProfilePage user={user} onLogout={logout} darkMode={darkMode} onToggleTheme={toggleTheme} />} />
           <Route path="/install" element={<InstallPage />} />
           <Route path="/account" element={<AccountPage onLogin={setUser} initialMode="login" />} />
