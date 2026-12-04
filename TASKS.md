@@ -1,0 +1,51 @@
+# Travol-X Mobile + VR Tasks
+
+This plan covers Derick's mobile PWA and Quest Browser work. The TouchDesigner immersive room is a separate module and owner. All three modules can share the same approved destination media; they do not depend on live runtime syncing for the prototype.
+
+## Product flow for this prototype
+
+Visitors browse destination previews in the mobile PWA, add a VR experience to a cart, complete a simulated purchase, and receive a QR code that opens the selected experience in Quest Browser. The QR can include the destination and a demo ticket identifier (and, if agreed, a demo duration). It must not include personal or payment details. Without a backend, the ticket and time allowance are for demonstration only and cannot securely verify payment, prevent reuse, or enforce access across devices.
+
+The same equirectangular 360 video file may be shown as a flat rectangular video on an ordinary device and mapped to a sphere in the VR viewer. A normal flat video is never presented as 360 media. Media is not marked ready until its source, rights, projection, and playback have been checked on intended devices.
+
+## Task order and dependencies
+
+Tasks follow the order below because each stage supplies the foundation or content needed by the next. Work can proceed with clearly labeled placeholders while the team prepares real media. We will finish and check one task before moving to the next, and report device-specific checks separately from desktop builds.
+
+| Order | Task | Work and dependency | Done when |
+| --- | --- | --- | --- |
+| D1 | App and PWA foundation | React, TypeScript, Vite, routes, shared layout, theme, manifest, icons, service worker, and install guide. Bun is the primary package manager; keep `package.json` scripts usable through `bun run`. | App builds; routes load directly; PWA manifest and service worker are generated; install guidance is present. |
+| D2 | Destination catalogue and Explore | One structured data source for Volcanoes, Nyungwe, and Akagera, including teaser, media metadata, origin, rights, and verification status. Render destination cards from that source. | All three destinations render from data, with honest availability and origin labels. |
+| D3 | Destination preview and detail | Add destination routes and a preview/detail page. Preview assets can be normal video or images and must be labeled accurately. Add the cart action for a destination's VR experience when that product entry is available. | Cards open the matching detail page; missing destinations and missing media have clear states; actions reflect catalogue availability. |
+| D4 | Phone media player | Build an accessible player with user-initiated playback, play/pause, loading, error, retry, and duration display. Ordinary devices show the equirectangular source as a regular video. | A supplied preview plays on a desktop and phone browser after a user action; unsupported and failed playback states are handled. |
+| D5 | Cart and simulated checkout | Add/remove selected VR experiences, show the selection, and provide a clearly labeled simulated purchase. No real payment, account, or personal data collection. | Visitor can add a destination, review/remove it, and complete a demo purchase with an explicit no-real-charge message. |
+| D6 | Demo ticket and QR handoff | Generate a QR link for the purchased destination and optional agreed demo duration. Keep the link free of personal/payment details. Show the URL as text and provide a copy action as fallback. | QR scans to the matching Quest URL; the code works as a demo handoff only. Any time limit is labeled simulated and starts according to the agreed demo behavior. |
+| D7 | Quest Browser 360 viewer | Lazily load A-Frame on the viewer route. Map verified equirectangular video onto a sphere; require a user action to start playback and a separate user action to enter WebXR. Include recenter and unsupported-browser fallback. | Same destination opens from the QR URL in Quest Browser and plays/enters VR on a real Quest. Until that test, mark it unverified. |
+| D8 | Hosting, reliability, and handoff | HTTPS deploy, deep links, final error and no-media states, media credits, README, phone/Quest tests, demo runbook, and short backup recording. | Build checks pass; links and fallback are documented; tested devices/results and remaining limitations are recorded. |
+
+## How we will work through them
+
+1. Complete D1 foundation and verify the local production build.
+2. Create D2 catalogue data and use it for the Explore cards; do not embed destination facts or media status in page components.
+3. Complete D3 detail pages and preview layout. Integrate supplied media only after its source, rights, and format are known.
+4. Implement D4 playback controls and states. Test with a clearly labeled sample; do not mark content ready without the intended-device check.
+5. Build D5 checkout as a simulation only, then D6 QR generation and scanning. Agree the QR fields before encoding them; initially use destination slug plus a random demo ticket ID. Add duration only when the demo timing behavior is settled.
+6. Build D7 around the same catalogue media and handoff URL. Verify the headset route on a real Quest; desktop testing alone is not Quest verification.
+7. Finish D8 hosting, accessibility and failure checks, documentation, and demo evidence.
+
+At each step, keep the app runnable, run `bun run typecheck` before a patch commit, and run typecheck, lint, and build at task completion when the needed tooling is available. Clearly report checks that could not run. Do not commit generated `dist/` output or temporary TypeScript build files.
+
+## Current status
+
+- D1: PWA config, icons, install guide, and initial Explore screen exist; production build previously generated a manifest and service worker. Real-device installation is not recorded yet.
+- D2: Three destinations are rendered from local structured data.
+- D3: Destination detail routes are present. Preview media and cart actions are not implemented yet.
+- D4-D8: Planned; no destination panorama/video assets are currently present under `public/`.
+- Lint setup: `bun run lint` currently fails because this checkout lacks a local ESLint dependency and configuration. Fix this before claiming the full check set passes.
+
+## Explicit prototype boundaries
+
+- The physical immersive room, mobile PWA, and Quest experience are three distinct modules.
+- The QR purchase flow is simulated in this prototype. Real payment verification, accounts, secure entitlements, single-use ticket enforcement, and trustworthy duration limits require a backend and are not implemented by a static PWA alone.
+- No destination media is authentic or ready merely because a placeholder exists. Use accurate origin labels and source/rights metadata.
+- Do not claim phone or Quest device success until tested on those devices.
