@@ -32,3 +32,15 @@
 a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 @media (max-width: 700px) { .destination-grid { grid-template-columns: 1fr; } .destination-card { display: grid; grid-template-columns: minmax(100px, 36%) 1fr; } .card-art { height: 100%; min-height: 210px; } .card-copy { padding: 16px; } .teaser { min-height: auto; } }
 @media (max-width: 400px) { .explore-page { width: calc(100% - 32px); } .destination-card { grid-template-columns: 100px 1fr; } .card-art { min-height: 200px; } .site-footer { align-items: flex-start; flex-direction: column; } }
+.detail-page { max-width: 850px; margin: 36px auto; }
+.back-link { display: inline-block; margin-bottom: 20px; color: var(--muted); text-decoration: none; }
+.detail-page > .card-art { height: clamp(220px, 42vw, 420px); border-radius: 18px; }
+.detail-copy { padding: 28px 4px; }
+.detail-copy h1, .install-guide h1, .detail-panel h1 { margin: 0; font-size: clamp(2.5rem, 9vw, 5rem); line-height: 1; }
+.detail-teaser { max-width: 55ch; color: var(--muted); font-size: 1.1rem; }
+.media-empty { display: flex; gap: 14px; align-items: flex-start; margin-top: 28px; padding: 20px; border: 1px solid #34443d; border-radius: 14px; background: var(--surface); }
+.media-empty > .availability-dot { flex: 0 0 8px; margin-top: 8px; }
+.media-empty p { margin: 6px 0 0; color: var(--muted); }
+.install-guide, .detail-panel { max-width: 720px; margin: 60px auto; }
+.install-guide h2 { margin-bottom: 0; }
+.install-guide h2 + p { margin-top: 6px; color: var(--muted); }

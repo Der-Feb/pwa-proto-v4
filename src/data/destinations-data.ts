@@ -5,6 +5,9 @@ export interface DestinationSummary {
   availability: string
 }
 
+export const destinationBySlug = (slug: string | undefined) =>
+  destinations.find((destination) => destination.slug === slug)
+
 export const destinations: DestinationSummary[] = [
   {
     slug: 'volcanoes',

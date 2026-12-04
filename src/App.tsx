@@ -1,56 +1,111 @@
-import { destinations } from './data/destinations-data'
+import { BrowserRouter, Link, Route, Routes, useParams } from 'react-router-dom'
+import { destinations, destinationBySlug } from './data/destinations-data'
 import './App.css'
 
-function App() {
+function SiteHeader() {
   return (
-    <main className="explore-page">
-      <header className="site-header">
-        <a className="brand" href="/" aria-label="Travol-X home">
-          <img src="/icons/icon.svg" alt="" width="40" height="40" />
-          <span>Travol-X</span>
-        </a>
-        <a className="install-link" href="/install">Install</a>
-      </header>
+    <header className="site-header">
+      <Link className="brand" to="/" aria-label="Travol-X home">
+        <img src="/icons/icon.svg" alt="" width="40" height="40" />
+        <span>Travol-X</span>
+      </Link>
+      <Link className="install-link" to="/install">Install</Link>
+    </header>
+  )
+}
 
+function DestinationArt({ slug, number }: { slug: string; number?: string }) {
+  return (
+    <div className={`card-art destination-card-${slug}`} aria-hidden="true">
+      {number && <span className="card-number">{number}</span>}
+      <span className="landscape-shape" />
+    </div>
+  )
+}
+
+function ExplorePage() {
+  return (
+    <>
       <section className="welcome" aria-labelledby="welcome-heading">
         <p className="eyebrow">A preview of Rwanda</p>
         <h1 id="welcome-heading">Discover Rwanda, wherever you are.</h1>
         <p>Explore the places that make Rwanda unforgettable, before your next journey.</p>
       </section>
-
       <section className="destination-section" aria-labelledby="destinations-heading">
         <div className="section-heading">
-          <div>
-            <p className="eyebrow">Choose a destination</p>
-            <h2 id="destinations-heading">Explore Rwanda</h2>
-          </div>
+          <div><p className="eyebrow">Choose a destination</p><h2 id="destinations-heading">Explore Rwanda</h2></div>
           <span className="destination-count">03 places</span>
         </div>
         <div className="destination-grid">
           {destinations.map((destination, index) => (
-            <article className={`destination-card destination-card-${destination.slug}`} key={destination.slug}>
-              <div className="card-art" aria-hidden="true">
-                <span className="card-number">0{index + 1}</span>
-                <span className="landscape-shape" />
-              </div>
+            <article className="destination-card" key={destination.slug}>
+              <DestinationArt slug={destination.slug} number={`0${index + 1}`} />
               <div className="card-copy">
                 <p className="availability"><span className="availability-dot" />{destination.availability}</p>
                 <h3>{destination.name}</h3>
                 <p className="teaser">{destination.teaser}</p>
-                <span className="card-action" aria-label={`${destination.name} details coming soon`}>
+                <Link className="card-action" to={`/destinations/${destination.slug}`}>
                   Discover <span aria-hidden="true">↗</span>
-                </span>
+                </Link>
               </div>
             </article>
           ))}
         </div>
       </section>
+    </>
+  )
+}
 
-      <footer className="site-footer">
-        <span>Explore Rwanda before you travel.</span>
-        <a href="/install">Add to your home screen</a>
-      </footer>
-    </main>
+function DestinationDetailPage() {
+  const { slug } = useParams()
+  const destination = destinationBySlug(slug)
+
+  if (!destination) {
+    return <section className="detail-panel"><p className="eyebrow">Destination unavailable</p><h1>We couldn’t find that place.</h1><Link className="card-action" to="/">Back to Explore</Link></section>
+  }
+
+  return (
+    <section className="detail-page" aria-labelledby="detail-heading">
+      <Link className="back-link" to="/">← Back to Explore</Link>
+      <DestinationArt slug={destination.slug} />
+      <div className="detail-copy">
+        <p className="eyebrow">Rwanda · Destination preview</p>
+        <h1 id="detail-heading">{destination.name}</h1>
+        <p className="detail-teaser">{destination.teaser}</p>
+        <div className="media-empty" role="status">
+          <span className="availability-dot" />
+          <div><strong>Destination media is being prepared</strong><p>360° and VR viewing will appear here when verified media is available.</p></div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function InstallPage() {
+  return (
+    <section className="install-guide">
+      <p className="eyebrow">Optional install</p><h1>Take the experience with you.</h1>
+      <p className="detail-teaser">You can use Travol-X directly in your browser.</p>
+      <h2>Android</h2><p>Open this site in Chrome, open the browser menu, then choose Install app or Add to Home screen.</p>
+      <h2>iPhone or iPad</h2><p>Open this site in Safari, tap Share, then choose Add to Home Screen.</p>
+    </section>
+  )
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <main className="explore-page">
+        <SiteHeader />
+        <Routes>
+          <Route path="/" element={<ExplorePage />} />
+          <Route path="/destinations/:slug" element={<DestinationDetailPage />} />
+          <Route path="/install" element={<InstallPage />} />
+          <Route path="*" element={<DestinationDetailPage />} />
+        </Routes>
+        <footer className="site-footer"><span>Explore Rwanda before you travel.</span><Link to="/install">Add to your home screen</Link></footer>
+      </main>
+    </BrowserRouter>
   )
 }
 
