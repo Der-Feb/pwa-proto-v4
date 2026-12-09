@@ -256,7 +256,15 @@ function DestinationDetailPage({ onAddToCart, cartSlugs, isLoggedIn }: Destinati
         <p className="eyebrow">Rwanda · Destination preview</p>
         <h1 id="detail-heading">{destination.name}</h1>
         <p className="detail-teaser">{destination.teaser}</p>
-        <MediaPlayer src={destination.previewVideoUrl} title={`${destination.name} video preview`} />
+        <MediaPlayer
+          src={destination.previewVideoUrl}
+          title={`${destination.name} video preview`}
+          previewSeconds={5}
+          paywallHref={hasAccess ? `/vr/${destination.slug}` : isLoggedIn ? '/cart' : '/account'}
+          paywallLabel={hasAccess ? 'Open full experience' : isLoggedIn ? 'Go to cart and pay' : 'Log in to continue'}
+          completionMessage={hasAccess ? 'Your purchased experience is ready.' : isLoggedIn ? 'Go to your cart to pay and unlock the full experience.' : 'Log in to add this experience to your cart and continue.'}
+          onPaywallNavigate={!hasAccess && isLoggedIn ? () => onAddToCart(destination.slug) : undefined}
+        />
         <p className="destination-description">{destination.teaser} Take a closer look at the scenery in the preview video and decide whether this is a place you’d like to explore further. More verified destination details and VR access will be added as the experience grows.</p>
       </div>
       </div>}
@@ -331,7 +339,6 @@ function CartPage({ cartSlugs, onRemove, user }: CartPageProps) {
         </button>
         </>
       )}
-      <p className="demo-notice">Checkout will be a simulation. No real payment will be taken.</p>
       {checkoutOpen && <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !isProcessing) setCheckoutOpen(false) }}>
         <section className="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
           <button className="modal-close" type="button" onClick={() => setCheckoutOpen(false)} aria-label="Close payment"><X size={20} /></button>
