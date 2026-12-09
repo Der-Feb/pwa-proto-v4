@@ -178,30 +178,24 @@ function ExplorePage() {
         <p className="eyebrow">A preview of Rwanda</p>
         <h1 id="welcome-heading">Discover Rwanda, wherever you are.</h1>
         <p>Explore the places that make Rwanda unforgettable, before your next journey.</p>
-      </section>
-      <section className="destination-section" aria-labelledby="destinations-heading">
-        <div className="section-heading">
-          <div><p className="eyebrow">Choose a destination</p><h2 id="destinations-heading">Explore Rwanda</h2></div>
-          <span className="destination-count">03 places</span>
-        </div>
-        <div className="destination-grid">
-          {destinations.map((destination, index) => (
-            <article className="destination-card" key={destination.slug}>
-              <DestinationArt slug={destination.slug} coverUrl={destination.coverUrl} number={`0${index + 1}`} />
-              <div className="card-copy">
-                <p className="availability"><span className="availability-dot" />{destination.availability}</p>
-                <h3>{destination.name}</h3>
-                <p className="teaser">{destination.teaser}</p>
-                <Link className="card-action" to={`/destinations/${destination.slug}`}>
-                  Discover <span aria-hidden="true">↗</span>
-                </Link>
-              </div>
-            </article>
-          ))}
-        </div>
+        <div className="home-destination-preview" aria-hidden="true">{destinations.map((destination, index) => <div key={destination.slug} className={`home-preview-card home-preview-card-${index + 1}`}><img src={destination.coverUrl} alt="" /></div>)}</div>
+        <Link className="primary-action home-destinations-link" to="/destinations">Browse destinations <span aria-hidden="true">↗</span></Link>
       </section>
     </>
   )
+}
+
+function DestinationsPage() {
+  const [query, setQuery] = useState('')
+  const filtered = destinations.filter((destination) => `${destination.name} ${destination.teaser}`.toLowerCase().includes(query.trim().toLowerCase()))
+  return <section className="destinations-page" aria-labelledby="destinations-heading">
+    <p className="eyebrow">Choose a destination</p><h1 id="destinations-heading">Explore Rwanda</h1>
+    <label className="destination-search">Search destinations<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Try Volcanoes or rainforest" /></label>
+    {filtered.length ? <div className="destination-grid">{filtered.map((destination, index) => <article className="destination-card" key={destination.slug}>
+      <DestinationArt slug={destination.slug} coverUrl={destination.coverUrl} number={`0${index + 1}`} />
+      <div className="card-copy"><p className="availability"><span className="availability-dot" />{destination.availability}</p><h2>{destination.name}</h2><p className="teaser">{destination.teaser}</p><Link className="card-action" to={`/destinations/${destination.slug}`}>Discover <span aria-hidden="true">↗</span></Link></div>
+    </article>)}</div> : <p role="status">No destinations match “{query}”.</p>}
+  </section>
 }
 
 interface DestinationDetailPageProps {
@@ -228,13 +222,13 @@ function DestinationDetailPage({ onAddToCart, cartSlugs, isLoggedIn }: Destinati
   }, [destination, hasAccess])
 
   if (!destination) {
-    return <section className="detail-panel"><p className="eyebrow">Destination unavailable</p><h1>We couldn’t find that place.</h1><Link className="card-action" to="/">Back to Explore</Link></section>
+    return <section className="detail-panel"><p className="eyebrow">Destination unavailable</p><h1>We couldn’t find that place.</h1><Link className="card-action" to="/destinations">Back to Explore</Link></section>
   }
 
   return (
     <section className="detail-page" aria-labelledby="detail-heading">
       <div className="detail-toolbar">
-        <Link className="back-link" to="/">← Back to Explore</Link>
+        <Link className="back-link" to="/destinations">← Back to Explore</Link>
         {isLoggedIn && (isInCart ? (
           <Link className="detail-cart-link" to="/cart" aria-label="Open cart" title="Open cart"><ShoppingCart aria-hidden="true" size={22} /></Link>
         ) : (
@@ -275,7 +269,7 @@ function DestinationDetailPage({ onAddToCart, cartSlugs, isLoggedIn }: Destinati
 function VrExperiencePage() {
   const { slug } = useParams()
   const destination = destinationBySlug(slug)
-  if (!destination) return <section className="detail-panel"><h1>Experience unavailable</h1><p>This destination could not be found.</p><Link className="card-action" to="/">Back to Explore</Link></section>
+  if (!destination) return <section className="detail-panel"><h1>Experience unavailable</h1><p>This destination could not be found.</p><Link className="card-action" to="/destinations">Back to Explore</Link></section>
   return (
     <section className="vr-page" aria-labelledby="vr-heading">
       <Link className="back-link" to={`/destinations/${destination.slug}`}>← Back to {destination.name}</Link>
@@ -320,7 +314,7 @@ function CartPage({ cartSlugs, onRemove, user }: CartPageProps) {
       <p className="eyebrow">Your selection</p>
       <h1 id="cart-heading">VR experience cart</h1>
       {cartDestinations.length === 0 ? (
-        <div className="media-empty"><div><strong>Your cart is empty</strong><p>Choose a destination to add its VR experience.</p><Link className="card-action" to="/">Explore destinations</Link></div></div>
+        <div className="media-empty"><div><strong>Your cart is empty</strong><p>Choose a destination to add its VR experience.</p><Link className="card-action" to="/destinations">Explore destinations</Link></div></div>
       ) : (
         <>
         <ul className="cart-items">
@@ -438,6 +432,7 @@ function App() {
         <SiteHeader cartCount={cartSlugs.length} isLoggedIn={user !== null} />
         <Routes>
           <Route path="/" element={<ExplorePage />} />
+          <Route path="/destinations" element={<DestinationsPage />} />
           <Route path="/destinations/:slug" element={<DestinationDetailPage onAddToCart={addToCart} cartSlugs={cartSlugs} isLoggedIn={user !== null} />} />
           <Route path="/cart" element={<CartPage cartSlugs={cartSlugs} onRemove={removeFromCart} user={user} />} />
           <Route path="/vr/:slug" element={<VrExperiencePage />} />
