@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Maximize, Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react'
 
@@ -21,7 +21,30 @@ function MediaPlayer({ src, title, poster, previewSeconds, paywallHref, paywallL
   const [previewComplete, setPreviewComplete] = useState(false)
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(0)
+  const [controlsVisible, setControlsVisible] = useState(true)
   const videoRef = useRef<HTMLVideoElement>(null)
+  const hideControlsTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  function revealControls() {
+    setControlsVisible(true)
+    if (hideControlsTimer.current) clearTimeout(hideControlsTimer.current)
+    if (isPlaying && !previewComplete) {
+      hideControlsTimer.current = setTimeout(() => setControlsVisible(false), 2200)
+    }
+  }
+
+  useEffect(() => () => {
+    if (hideControlsTimer.current) clearTimeout(hideControlsTimer.current)
+  }, [])
+
+  useEffect(() => {
+    if (!isPlaying || previewComplete) {
+      setControlsVisible(true)
+      if (hideControlsTimer.current) clearTimeout(hideControlsTimer.current)
+      return
+    }
+    revealControls()
+  }, [isPlaying, previewComplete])
 
   async function togglePlayback() {
     const video = videoRef.current
@@ -72,7 +95,7 @@ function MediaPlayer({ src, title, poster, previewSeconds, paywallHref, paywallL
 
   return (
     <div className="media-player">
-      <div className="player-stage">
+      <div className={`player-stage${controlsVisible ? '' : ' player-controls-hidden'}`} onPointerMove={revealControls} onPointerDown={revealControls} onPointerEnter={revealControls} onFocusCapture={revealControls}>
         <video
           ref={videoRef}
           aria-label={title}
@@ -108,7 +131,7 @@ function MediaPlayer({ src, title, poster, previewSeconds, paywallHref, paywallL
           {paywallHref && <Link className="player-paywall-link" to={paywallHref} onClick={onPaywallNavigate}>{paywallLabel ?? 'Continue to payment'}</Link>}
         </div>}
         {!previewComplete && message && <div className="player-inline-status" role="status">{message}</div>}
-        {!previewComplete && <div className="player-controls" aria-label="Video controls">
+        {!previewComplete && <div className="player-controls" aria-label="Video controls" aria-hidden={!controlsVisible}>
           <div className="player-timeline"><span>{Math.floor(currentTime)}s</span><input aria-label="Video position" type="range" min="0" max={previewSeconds === undefined ? duration : Math.min(duration || previewSeconds, previewSeconds)} step="0.1" value={currentTime} onChange={(event) => seekTo(Number(event.target.value))} /><span>{previewSeconds === undefined ? Math.floor(duration) : Math.min(Math.floor(duration || previewSeconds), previewSeconds)}s</span></div>
           <div className="player-control-buttons">
             <button type="button" onClick={() => void togglePlayback()} aria-label={isPlaying ? 'Pause video' : 'Play video'}>{isPlaying ? <Pause size={19} /> : <Play size={19} />}</button>
