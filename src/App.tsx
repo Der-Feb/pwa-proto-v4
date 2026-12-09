@@ -20,11 +20,27 @@ const localPurchasesKey = 'travolx-purchases'
 
 function readPurchases(): string[] {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem(localPurchasesKey) ?? '[]')
-    return Array.isArray(value) && value.every((id) => typeof id === 'string') ? value : []
+    const value: unknown = JSON.parse(localStorage.getItem(localPurchasesKey) ?? '{}')
+    if (typeof value !== 'object' || value === null || Array.isArray(value)) return []
+    const purchases = (value as Record<string, unknown>)[readLocalUser()?.id ?? '']
+    return Array.isArray(purchases) && purchases.every((id) => typeof id === 'string') ? purchases : []
   } catch {
     return []
   }
+}
+
+function savePurchases(userId: string, destinationIds: string[]) {
+  let saved: Record<string, string[]> = {}
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(localPurchasesKey) ?? '{}')
+    if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+      saved = Object.fromEntries(Object.entries(value).filter((entry): entry is [string, string[]] => Array.isArray(entry[1]) && entry[1].every((id) => typeof id === 'string')))
+    }
+  } catch {
+    saved = {}
+  }
+  saved[userId] = [...new Set([...(saved[userId] ?? []), ...destinationIds])]
+  localStorage.setItem(localPurchasesKey, JSON.stringify(saved))
 }
 
 function readCart(): string[] {
@@ -284,7 +300,7 @@ function CartPage({ cartSlugs, onRemove, user }: CartPageProps) {
         const url = `${window.location.origin}/vr/${destination.slug}`
         codes[destination.slug] = await generateBrandedQr(url)
       }
-      localStorage.setItem(localPurchasesKey, JSON.stringify(cartDestinations.map((destination) => destination.id)))
+      if (user) savePurchases(user.id, cartDestinations.map((destination) => destination.id))
       setQrCodes(codes)
       setIsProcessing(false)
       setPurchaseComplete(true)
