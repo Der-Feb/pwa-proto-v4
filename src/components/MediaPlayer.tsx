@@ -24,6 +24,19 @@ function MediaPlayer({ src, title, poster, previewSeconds, paywallHref, paywallL
   const [controlsVisible, setControlsVisible] = useState(true)
   const videoRef = useRef<HTMLVideoElement>(null)
   const hideControlsTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const loadingTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  function beginLoading() {
+    if (loadingTimer.current) clearTimeout(loadingTimer.current)
+    setMessage('Loading video…')
+    loadingTimer.current = setTimeout(() => setMessage('Still loading. Your connection may be slow.'), 8000)
+  }
+
+  function clearLoading() {
+    if (loadingTimer.current) clearTimeout(loadingTimer.current)
+    loadingTimer.current = null
+    setMessage('')
+  }
 
   function revealControls() {
     setControlsVisible(true)
@@ -35,6 +48,7 @@ function MediaPlayer({ src, title, poster, previewSeconds, paywallHref, paywallL
 
   useEffect(() => () => {
     if (hideControlsTimer.current) clearTimeout(hideControlsTimer.current)
+    if (loadingTimer.current) clearTimeout(loadingTimer.current)
   }, [])
 
   useEffect(() => {
@@ -50,12 +64,25 @@ function MediaPlayer({ src, title, poster, previewSeconds, paywallHref, paywallL
     const video = videoRef.current
     if (!video) return
     if (video.paused) {
+      beginLoading()
       try {
         await video.play()
       } catch {
         setMessage('Playback could not start. Tap play to try again.')
       }
     } else video.pause()
+  }
+
+  async function retryPlayback() {
+    const video = videoRef.current
+    if (!video) return
+    beginLoading()
+    video.load()
+    try {
+      await video.play()
+    } catch {
+      setMessage('Playback could not start. Check your connection and try again.')
+    }
   }
 
   function replay() {
@@ -105,9 +132,10 @@ function MediaPlayer({ src, title, poster, previewSeconds, paywallHref, paywallL
           poster={poster}
           onTimeUpdate={stopAtPreviewLimit}
           onLoadedMetadata={(event) => setDuration(event.currentTarget.duration)}
-          onLoadStart={() => setMessage('Loading preview…')}
-          onCanPlay={() => setMessage('')}
+          onLoadStart={beginLoading}
+          onCanPlay={clearLoading}
           onPlay={() => setIsPlaying(true)}
+          onPlaying={clearLoading}
           onPause={() => setIsPlaying(false)}
           onEnded={(event) => {
             setIsPlaying(false)
@@ -118,9 +146,9 @@ function MediaPlayer({ src, title, poster, previewSeconds, paywallHref, paywallL
               setPreviewComplete(true)
             }
           }}
-          onWaiting={() => setMessage('The preview is buffering.')}
-          onStalled={() => setMessage('Loading is taking longer than expected.')}
-          onError={() => setMessage('This preview could not be played.')}
+          onWaiting={() => setMessage('Buffering video…')}
+          onStalled={() => setMessage('Still loading. Your connection may be slow.')}
+          onError={() => { if (loadingTimer.current) clearTimeout(loadingTimer.current); setMessage('Video could not load. Check your connection and retry.') }}
         >
           <source src={src} type="video/mp4" />
           Your browser does not support video playback.
@@ -130,7 +158,7 @@ function MediaPlayer({ src, title, poster, previewSeconds, paywallHref, paywallL
           <p>{completionMessage ?? 'Continue to unlock this experience.'}</p>
           {paywallHref && <Link className="player-paywall-link" to={paywallHref} onClick={onPaywallNavigate}>{paywallLabel ?? 'Continue to payment'}</Link>}
         </div>}
-        {!previewComplete && message && <div className="player-inline-status" role="status">{message}</div>}
+        {!previewComplete && message && <div className="player-inline-status" role="status">{message.includes('loading') || message.includes('Loading') ? <span className="loading-indicator" aria-hidden="true" /> : null}{message}{(message.includes('retry') || message.includes('Retry')) && <button className="player-retry" type="button" onClick={() => void retryPlayback()}>Retry</button>}</div>}
         {!previewComplete && <div className="player-controls" aria-label="Video controls" aria-hidden={!controlsVisible}>
           <div className="player-timeline"><span>{Math.floor(currentTime)}s</span><input aria-label="Video position" type="range" min="0" max={previewSeconds === undefined ? duration : Math.min(duration || previewSeconds, previewSeconds)} step="0.1" value={currentTime} onChange={(event) => seekTo(Number(event.target.value))} /><span>{previewSeconds === undefined ? Math.floor(duration) : Math.min(Math.floor(duration || previewSeconds), previewSeconds)}s</span></div>
           <div className="player-control-buttons">
