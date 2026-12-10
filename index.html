@@ -6,8 +6,17 @@
     <meta name="theme-color" content="#0B1317" />
     <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
     <title>Travol-X</title>
+    <style>
+      #app-loader { position: fixed; z-index: 100; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; background: #0B1317; color: #fff; font: 600 15px/1.4 system-ui, sans-serif; }
+      #app-loader[hidden] { display: none; }
+      #app-loader img { width: 52px; height: 52px; }
+      #app-loader span { display: block; width: 34px; height: 34px; border: 3px solid #ffffff35; border-top-color: #B8EF57; border-radius: 50%; animation: travolx-spin .8s linear infinite; }
+      @keyframes travolx-spin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) { #app-loader span { animation-duration: 2s; } }
+    </style>
   </head>
   <body>
+    <div id="app-loader" role="status" aria-live="polite"><img src="/icons/icon.svg" alt="" /><span aria-hidden="true"></span><div>Loading Travol-X…</div></div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
