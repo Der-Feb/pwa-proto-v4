@@ -18,8 +18,8 @@ export const destinations: DestinationSummary[] = [
     name: 'Volcanoes',
     teaser: 'Mountain landscapes and unforgettable nature.',
     availability: 'Video preview',
-    previewVideoUrl: '/content/volcanoes/preview-flat.mp4',
-    coverUrl: '/content/volcanoes/cover.webp',
+    previewVideoUrl: 'https://res.cloudinary.com/drvnskf6q/video/upload/v1797172460/jocqcgrbdi5krzlqlokf.mp4',
+    coverUrl: 'https://res.cloudinary.com/drvnskf6q/image/upload/v1797172262/d9bd8upumjxwlw21vbq6.webp',
   },
   {
     id: '6af1f7d9-4c43-4b19-9e0a-7f6509f0ef22',
@@ -27,8 +27,8 @@ export const destinations: DestinationSummary[] = [
     name: 'Nyungwe',
     teaser: 'Step into a world of rich rainforest scenery.',
     availability: 'Video preview',
-    previewVideoUrl: '/content/nyungwe/preview-flat.mp4',
-    coverUrl: '/content/nyungwe/cover.webp',
+    previewVideoUrl: 'https://res.cloudinary.com/drvnskf6q/video/upload/v1797172527/pk75ahtxyqtw6ejnumpc.mp4',
+    coverUrl: 'https://res.cloudinary.com/drvnskf6q/image/upload/v1797172501/aqgs5umlyiohllbvrx3m.webp',
   },
   {
     id: '6af1f7d9-4c43-4b19-9e0a-7f6509f0ef23',
@@ -36,7 +36,7 @@ export const destinations: DestinationSummary[] = [
     name: 'Akagera',
     teaser: 'Explore the open savannah and remarkable wildlife.',
     availability: 'Video preview',
-    previewVideoUrl: '/content/akagera/preview-flat.mp4',
-    coverUrl: '/content/akagera/cover.webp',
+    previewVideoUrl: 'https://res.cloudinary.com/drvnskf6q/video/upload/v1797172583/wy3mxvdkvueevsbsq8qq.mp4',
+    coverUrl: 'https://res.cloudinary.com/drvnskf6q/image/upload/v1797172554/x08t8b9iepwuodsxvj7p.webp',
   },
 ]
