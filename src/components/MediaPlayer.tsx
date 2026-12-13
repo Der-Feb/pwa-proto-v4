@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Maximize, Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react'
 
@@ -18,6 +18,8 @@ function MediaPlayer({ src, title, poster, previewSeconds, paywallHref, paywallL
   const [message, setMessage] = useState('')
   const [isPlaying, setIsPlaying] = useState(false)
   const [isMuted, setIsMuted] = useState(true)
+  const [volume, setVolume] = useState(0.7)
+  const [showVolume, setShowVolume] = useState(false)
   const [previewComplete, setPreviewComplete] = useState(false)
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(0)
@@ -120,9 +122,26 @@ function MediaPlayer({ src, title, poster, previewSeconds, paywallHref, paywallL
     else await stage.requestFullscreen()
   }
 
+  function handlePlayerKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.target !== event.currentTarget || previewComplete) return
+    if (event.code === 'Space') {
+      event.preventDefault()
+      void togglePlayback()
+    } else if (event.key.toLowerCase() === 'f') {
+      event.preventDefault()
+      void toggleFullscreen()
+    } else if (event.key.toLowerCase() === 'm') {
+      event.preventDefault()
+      setIsMuted((muted) => !muted)
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault()
+      seekTo(currentTime + (event.key === 'ArrowRight' ? 5 : -5))
+    }
+  }
+
   return (
     <div className="media-player">
-      <div className={`player-stage${controlsVisible ? '' : ' player-controls-hidden'}`} onPointerMove={revealControls} onPointerDown={revealControls} onPointerEnter={revealControls} onFocusCapture={revealControls}>
+      <div className={`player-stage${controlsVisible ? '' : ' player-controls-hidden'}`} tabIndex={0} onKeyDown={handlePlayerKeyDown} onPointerMove={revealControls} onPointerDown={revealControls} onPointerEnter={revealControls} onFocusCapture={revealControls}>
         <video
           ref={videoRef}
           aria-label={title}
@@ -153,6 +172,7 @@ function MediaPlayer({ src, title, poster, previewSeconds, paywallHref, paywallL
           <source src={src} type="video/mp4" />
           Your browser does not support video playback.
         </video>
+        {!previewComplete && <button className={`player-center-toggle${isPlaying ? ' is-playing' : ''}`} type="button" onClick={() => void togglePlayback()} aria-label={isPlaying ? 'Pause video' : 'Play video'}>{isPlaying ? <Pause size={34} fill="currentColor" /> : <Play size={34} fill="currentColor" />}</button>}
         {previewComplete && <div className="player-paywall" role="status">
           <strong>Preview ended</strong>
           <p>{completionMessage ?? 'Continue to unlock this experience.'}</p>
@@ -164,7 +184,15 @@ function MediaPlayer({ src, title, poster, previewSeconds, paywallHref, paywallL
           <div className="player-control-buttons">
             <button type="button" onClick={() => void togglePlayback()} aria-label={isPlaying ? 'Pause video' : 'Play video'}>{isPlaying ? <Pause size={19} /> : <Play size={19} />}</button>
             <button type="button" onClick={replay} aria-label="Replay video"><RotateCcw size={18} /></button>
-            <button type="button" onClick={() => setIsMuted((muted) => !muted)} aria-label={isMuted ? 'Unmute video' : 'Mute video'}>{isMuted ? <VolumeX size={18} /> : <Volume2 size={18} />}</button>
+            <div className={`player-volume-control${showVolume ? ' is-open' : ''}`} onMouseEnter={() => setShowVolume(true)} onMouseLeave={() => setShowVolume(false)}>
+              <button type="button" onClick={() => { setShowVolume((visible) => !visible); setIsMuted((muted) => !muted) }} aria-label={isMuted ? 'Unmute video and show volume' : 'Mute video and show volume'}>{isMuted ? <VolumeX size={18} /> : <Volume2 size={18} />}</button>
+              <input className="player-volume" aria-label="Volume" type="range" min="0" max="1" step="0.05" value={volume} onChange={(event) => {
+                const nextVolume = Number(event.target.value)
+                setVolume(nextVolume)
+                setIsMuted(nextVolume === 0)
+                if (videoRef.current) videoRef.current.volume = nextVolume
+              }} />
+            </div>
             <button type="button" onClick={() => void toggleFullscreen()} aria-label="Toggle fullscreen"><Maximize size={18} /></button>
           </div>
         </div>}

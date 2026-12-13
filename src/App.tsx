@@ -163,9 +163,12 @@ function SiteHeader({ cartCount, isLoggedIn }: SiteHeaderProps) {
 }
 
 function DestinationArt({ slug, coverUrl, number }: { slug: string; coverUrl: string; number?: string }) {
+  const [imageState, setImageState] = useState<'loading' | 'loaded' | 'error'>('loading')
   return (
-    <div className={`card-art destination-card-${slug}`}>
-      <img src={coverUrl} alt="" loading="lazy" />
+    <div className={`card-art destination-card-${slug} cover-${imageState}`}>
+      {imageState !== 'error' && <img src={coverUrl} alt="" loading="lazy" decoding="async" onLoad={() => setImageState('loaded')} onError={() => setImageState('error')} />}
+      {imageState === 'loading' && <span className="cover-skeleton" aria-hidden="true" />}
+      {imageState === 'error' && <span className="cover-error" role="status">Image unavailable</span>}
       {number && <span className="card-number">{number}</span>}
     </div>
   )
@@ -178,7 +181,7 @@ function ExplorePage() {
         <p className="eyebrow">A preview of Rwanda</p>
         <h1 id="welcome-heading">Discover Rwanda, wherever you are.</h1>
         <p>Explore the places that make Rwanda unforgettable, before your next journey.</p>
-        <div className="home-destination-preview" aria-hidden="true">{destinations.map((destination, index) => <div key={destination.slug} className={`home-preview-card home-preview-card-${index + 1}`}><img src={destination.coverUrl} alt="" /></div>)}</div>
+        <div className="home-destination-preview" aria-hidden="true">{destinations.map((destination, index) => <div key={destination.slug} className={`home-preview-card home-preview-card-${index + 1}`}><img src={destination.coverUrl} alt="" loading="lazy" decoding="async" /></div>)}</div>
         <Link className="primary-action home-destinations-link" to="/destinations">Browse destinations <span aria-hidden="true">↗</span></Link>
       </section>
     </>
@@ -253,6 +256,7 @@ function DestinationDetailPage({ onAddToCart, cartSlugs, isLoggedIn }: Destinati
         <MediaPlayer
           src={destination.previewVideoUrl}
           title={`${destination.name} video preview`}
+          poster={destination.coverUrl}
           previewSeconds={5}
           paywallHref={hasAccess ? `/vr/${destination.slug}` : isLoggedIn ? '/cart' : '/account'}
           paywallLabel={hasAccess ? 'Open full experience' : isLoggedIn ? 'Go to cart and pay' : 'Log in to continue'}
