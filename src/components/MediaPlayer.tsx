@@ -13,12 +13,6 @@ interface MediaPlayerProps {
   onPaywallNavigate?: () => void
 }
 
-interface SafariVideoElement extends HTMLVideoElement {
-  webkitDisplayingFullscreen?: boolean
-  webkitEnterFullscreen?: () => void
-  webkitExitFullscreen?: () => void
-}
-
 /** Plays a visitor-selected preview and reports buffering or playback errors. */
 function MediaPlayer({ src, title, poster, previewSeconds, paywallHref, paywallLabel, completionMessage, onPaywallNavigate }: MediaPlayerProps) {
   const [message, setMessage] = useState('')
@@ -30,9 +24,7 @@ function MediaPlayer({ src, title, poster, previewSeconds, paywallHref, paywallL
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(0)
   const [controlsVisible, setControlsVisible] = useState(true)
-  const [hasVideoFrame, setHasVideoFrame] = useState(false)
   const videoRef = useRef<HTMLVideoElement>(null)
-  const playbackRequested = useRef(false)
   const resumePosition = useRef<number | null>(null)
   const hideControlsTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const loadingTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -75,7 +67,6 @@ function MediaPlayer({ src, title, poster, previewSeconds, paywallHref, paywallL
     const video = videoRef.current
     if (!video) return
     if (video.paused) {
-      playbackRequested.current = true
       beginLoading()
       try {
         await video.play()
@@ -88,9 +79,7 @@ function MediaPlayer({ src, title, poster, previewSeconds, paywallHref, paywallL
   async function retryPlayback() {
     const video = videoRef.current
     if (!video) return
-    playbackRequested.current = true
     resumePosition.current = video.currentTime
-    setHasVideoFrame(false)
     beginLoading()
     video.load()
     try {
@@ -129,27 +118,10 @@ function MediaPlayer({ src, title, poster, previewSeconds, paywallHref, paywallL
   }
 
   async function toggleFullscreen() {
-    const video = videoRef.current as SafariVideoElement | null
-    const stage = video?.parentElement
-    if (!video || !stage) return
-    if (video.webkitDisplayingFullscreen) {
-      video.webkitExitFullscreen?.()
-      return
-    }
-    if (document.fullscreenElement) {
-      await document.exitFullscreen()
-      return
-    }
-    if (typeof stage.requestFullscreen === 'function') {
-      try {
-        await stage.requestFullscreen()
-        return
-      } catch {
-        // iPhone Safari supports fullscreen on the video element, not its container.
-      }
-    }
-    if (typeof video.webkitEnterFullscreen === 'function') video.webkitEnterFullscreen()
-    else setMessage('Fullscreen is not supported in this browser.')
+    const stage = videoRef.current?.parentElement
+    if (!stage) return
+    if (document.fullscreenElement) await document.exitFullscreen()
+    else await stage.requestFullscreen()
   }
 
   function handlePlayerKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -171,8 +143,7 @@ function MediaPlayer({ src, title, poster, previewSeconds, paywallHref, paywallL
 
   return (
     <div className="media-player">
-      <div className={`player-stage${controlsVisible ? '' : ' player-controls-hidden'}${hasVideoFrame ? ' has-video-frame' : ''}`} tabIndex={0} onKeyDown={handlePlayerKeyDown} onPointerMove={revealControls} onPointerDown={revealControls} onPointerEnter={revealControls} onFocusCapture={revealControls}>
-        {poster && <img className="player-poster" src={poster} alt="" />}
+      <div className={`player-stage${controlsVisible ? '' : ' player-controls-hidden'}`} tabIndex={0} onKeyDown={handlePlayerKeyDown} onPointerMove={revealControls} onPointerDown={revealControls} onPointerEnter={revealControls} onFocusCapture={revealControls}>
         <video
           ref={videoRef}
           aria-label={title}
@@ -181,7 +152,6 @@ function MediaPlayer({ src, title, poster, previewSeconds, paywallHref, paywallL
           muted={isMuted}
           poster={poster}
           onTimeUpdate={stopAtPreviewLimit}
-          onLoadedData={() => setHasVideoFrame(true)}
           onLoadedMetadata={(event) => {
             const video = event.currentTarget
             setDuration(video.duration)
@@ -191,7 +161,7 @@ function MediaPlayer({ src, title, poster, previewSeconds, paywallHref, paywallL
               resumePosition.current = null
             }
           }}
-          onLoadStart={() => { if (playbackRequested.current) beginLoading() }}
+          onLoadStart={beginLoading}
           onCanPlay={clearLoading}
           onPlay={() => setIsPlaying(true)}
           onPlaying={clearLoading}
@@ -205,8 +175,8 @@ function MediaPlayer({ src, title, poster, previewSeconds, paywallHref, paywallL
               setPreviewComplete(true)
             }
           }}
-          onWaiting={(event) => { if (playbackRequested.current && !event.currentTarget.paused) setMessage('Buffering video…') }}
-          onStalled={(event) => { if (playbackRequested.current && !event.currentTarget.paused) setMessage('Still loading. Your connection may be slow.') }}
+          onWaiting={() => setMessage('Buffering video…')}
+          onStalled={() => setMessage('Still loading. Your connection may be slow.')}
           onError={() => { if (loadingTimer.current) clearTimeout(loadingTimer.current); setMessage('Video could not load. Check your connection and retry.') }}
         >
           <source src={src} type="video/mp4" />
