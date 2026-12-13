@@ -25,6 +25,7 @@ function MediaPlayer({ src, title, poster, previewSeconds, paywallHref, paywallL
   const [duration, setDuration] = useState(0)
   const [controlsVisible, setControlsVisible] = useState(true)
   const videoRef = useRef<HTMLVideoElement>(null)
+  const resumePosition = useRef<number | null>(null)
   const hideControlsTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const loadingTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -78,6 +79,7 @@ function MediaPlayer({ src, title, poster, previewSeconds, paywallHref, paywallL
   async function retryPlayback() {
     const video = videoRef.current
     if (!video) return
+    resumePosition.current = video.currentTime
     beginLoading()
     video.load()
     try {
@@ -150,7 +152,15 @@ function MediaPlayer({ src, title, poster, previewSeconds, paywallHref, paywallL
           muted={isMuted}
           poster={poster}
           onTimeUpdate={stopAtPreviewLimit}
-          onLoadedMetadata={(event) => setDuration(event.currentTarget.duration)}
+          onLoadedMetadata={(event) => {
+            const video = event.currentTarget
+            setDuration(video.duration)
+            if (resumePosition.current !== null) {
+              video.currentTime = Math.min(resumePosition.current, video.duration || resumePosition.current)
+              setCurrentTime(video.currentTime)
+              resumePosition.current = null
+            }
+          }}
           onLoadStart={beginLoading}
           onCanPlay={clearLoading}
           onPlay={() => setIsPlaying(true)}
