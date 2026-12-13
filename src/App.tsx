@@ -103,7 +103,9 @@ function AccountPage({ onLogin, initialMode }: AccountPageProps) {
       return
     }
     const user: LocalUser = {
-      id: crypto.randomUUID(),
+      id: typeof globalThis.crypto?.randomUUID === 'function'
+        ? globalThis.crypto.randomUUID()
+        : `user-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`,
       name: String(form.get('name') ?? '').trim(),
       email,
       cardLastFour: cardNumber.slice(-4),
