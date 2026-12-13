@@ -46,11 +46,14 @@ At each step, keep the app runnable, run `bun run typecheck` before a patch comm
 
 ## Current status
 
-- D1: PWA config, icons, install guide, and initial Explore screen exist; production build previously generated a manifest and service worker. Real-device installation is not recorded yet.
-- D2: Three destinations are rendered from local structured data.
-- D3: Destination detail routes are present. Preview media and cart actions are not implemented yet.
-- D4-D8: Planned; no destination panorama/video assets are currently present under `public/`.
-- Lint setup: `bun run lint` currently fails because this checkout lacks a local ESLint dependency and configuration. Fix this before claiming the full check set passes.
+- D1: PWA config, icons, install guide, and Explore screen exist. Production build generates the manifest and service worker. Real-device installation is not recorded.
+- D2: Three destinations render from `src/data/destinations-data.ts`, but media origin, rights, attribution, and verification status are not represented in the data yet.
+- D3: Destination detail routes, flat preview videos, and cart actions exist. Media provenance and rights remain unverified.
+- D4: Player supports user-initiated playback, seek, replay, volume, fullscreen, loading/error messages, and retry from the prior position. Phone playback, offline recovery, and responsive device checks are not recorded.
+- D5-D6: A local simulated checkout and QR handoff exist in the current code. The checkout flow includes account and card-detail collection, which conflicts with the static prototype boundaries above and must not be treated as an approved product requirement.
+- D7: `/vr/:slug` currently plays the flat preview video with a standard video element. There is no verified equirectangular panorama, A-Frame viewer, or real Quest test; the route is not a 360/VR experience yet.
+- D8: Hosting, credits, runbook, and device evidence are not recorded as complete.
+- Checks: `bun run typecheck` and `bun run build` pass on 13 December 2026. `bun run lint` fails because the checkout has no local ESLint dependency or configuration. Phone and Quest behavior remain untested.
 
 ## Explicit prototype boundaries
 
