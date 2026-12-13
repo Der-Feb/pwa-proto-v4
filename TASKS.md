@@ -51,7 +51,7 @@ At each step, keep the app runnable, run `bun run typecheck` before a patch comm
 - D3: Destination detail routes, flat preview videos, and cart actions exist. Media provenance and rights remain unverified.
 - D4: Player supports user-initiated playback, seek, replay, volume, standard fullscreen, loading/error messages, and retry from the prior position. iPhone fullscreen, phone playback, offline recovery, and responsive device checks are not recorded.
 - D5-D6: A local simulated checkout and QR handoff exist in the current code. The checkout flow includes account and card-detail collection, which conflicts with the static prototype boundaries above and must not be treated as an approved product requirement.
-- D7: `/vr/:slug` currently plays the flat preview video with a standard video element. There is no verified equirectangular panorama, A-Frame viewer, or real Quest test; the route is not a 360/VR experience yet.
+- D7: `/vr/:slug` now shows an unavailable state instead of presenting the flat preview as VR. There is no verified equirectangular panorama, A-Frame viewer, or real Quest test yet.
 - D8: Hosting, credits, runbook, and device evidence are not recorded as complete.
 - Checks: `bun run typecheck` and `bun run build` pass on 13 December 2026. `bun run lint` fails because the checkout has no local ESLint dependency or configuration. Phone and Quest behavior remain untested.
 
