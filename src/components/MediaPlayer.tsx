@@ -13,6 +13,12 @@ interface MediaPlayerProps {
   onPaywallNavigate?: () => void
 }
 
+interface SafariVideoElement extends HTMLVideoElement {
+  webkitDisplayingFullscreen?: boolean
+  webkitEnterFullscreen?: () => void
+  webkitExitFullscreen?: () => void
+}
+
 /** Plays a visitor-selected preview and reports buffering or playback errors. */
 function MediaPlayer({ src, title, poster, previewSeconds, paywallHref, paywallLabel, completionMessage, onPaywallNavigate }: MediaPlayerProps) {
   const [message, setMessage] = useState('')
@@ -118,10 +124,27 @@ function MediaPlayer({ src, title, poster, previewSeconds, paywallHref, paywallL
   }
 
   async function toggleFullscreen() {
-    const stage = videoRef.current?.parentElement
-    if (!stage) return
-    if (document.fullscreenElement) await document.exitFullscreen()
-    else await stage.requestFullscreen()
+    const video = videoRef.current as SafariVideoElement | null
+    const stage = video?.parentElement
+    if (!video || !stage) return
+    if (video.webkitDisplayingFullscreen) {
+      video.webkitExitFullscreen?.()
+      return
+    }
+    if (document.fullscreenElement) {
+      await document.exitFullscreen()
+      return
+    }
+    if (typeof stage.requestFullscreen === 'function') {
+      try {
+        await stage.requestFullscreen()
+        return
+      } catch {
+        // iPhone Safari supports fullscreen on the video element, not its container.
+      }
+    }
+    if (typeof video.webkitEnterFullscreen === 'function') video.webkitEnterFullscreen()
+    else setMessage('Fullscreen is not supported in this browser.')
   }
 
   function handlePlayerKeyDown(event: KeyboardEvent<HTMLDivElement>) {
