@@ -133,7 +133,7 @@ function AccountPage({ onLogin, initialMode }: AccountPageProps) {
         <label>Email<input name="email" type="email" autoComplete="email" required /></label>
         <label>Password<input name="password" type="password" autoComplete={isRegistering ? 'new-password' : 'current-password'} required minLength={4} /></label>
         {isRegistering && <fieldset><legend>Payment card</legend><p>Card details are used for checkout.</p>
-          <label>Card number<input name="cardNumber" type="text" inputMode="numeric" autoComplete="off" maxLength={19} value={cardNumber} onChange={(event) => setCardNumber(event.target.value.replace(/\D/g, '').slice(0, 16).replace(/(\d{4})(?=\d)/g, '$1 '))} placeholder="4242 4242 4242 4242" required /></label>
+          <label>Card number<input name="cardNumber" type="text" inputMode="numeric" autoComplete="off" maxLength={19} value={cardNumber} onChange={(event) => setCardNumber(event.target.value.replace(/\D/g, '').slice(0, 16).replace(/(\d{4})(?=\d)/g, '$1 '))} required /></label>
           <label>Expiry<input name="expiry" placeholder="MM/YY" required /></label>
           <label>Security code<input name="securityCode" inputMode="numeric" autoComplete="off" minLength={3} maxLength={4} required /></label>
         </fieldset>}
