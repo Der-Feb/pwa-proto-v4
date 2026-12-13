@@ -451,10 +451,14 @@ function App() {
   }, [])
   const installApp = async () => {
     if (!installPrompt) return
-    await installPrompt.prompt()
-    const { outcome } = await installPrompt.userChoice
-    setInstallPrompt(null)
-    setInstallMessage(outcome === 'accepted' ? 'Travol-X is installed.' : 'Install was cancelled. You can use the browser menu later.')
+    try {
+      await installPrompt.prompt()
+      const { outcome } = await installPrompt.userChoice
+      setInstallPrompt(null)
+      setInstallMessage(outcome === 'accepted' ? 'Install request accepted.' : 'Install was cancelled. You can use the browser menu later.')
+    } catch {
+      setInstallMessage('Install is unavailable here. Use your browser menu to add Travol-X to your home screen.')
+    }
   }
   const updateCart = (updater: (current: string[]) => string[]) => setCartSlugs((current) => {
     const next = updater(current)
