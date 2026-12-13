@@ -270,7 +270,6 @@ function DestinationDetailPage({ onAddToCart, cartSlugs, isLoggedIn }: Destinati
           completionMessage={hasAccess ? 'Your purchased experience is ready.' : isLoggedIn ? 'Go to your cart to pay and unlock the full experience.' : 'Log in to add this experience to your cart and continue.'}
           onPaywallNavigate={!hasAccess && isLoggedIn ? () => onAddToCart(destination.slug) : undefined}
         />
-        <p className="destination-description">{destination.teaser} Take a closer look at the scenery in the preview video and decide whether this is a place you’d like to explore further. More verified destination details and VR access will be added as the experience grows.</p>
       </div>
       </div>}
     </section>
@@ -284,10 +283,9 @@ function VrExperiencePage() {
   return (
     <section className="vr-page" aria-labelledby="vr-heading">
       <Link className="back-link" to={`/destinations/${destination.slug}`}>← Back to {destination.name}</Link>
-      <p className="eyebrow">VR experience</p>
+      <p className="eyebrow">Quest viewer</p>
       <h1 id="vr-heading">{destination.name}</h1>
-      {destination.previewVideoUrl ? <MediaPlayer src={destination.previewVideoUrl} title={`${destination.name} VR experience`} /> : <div className="media-empty" role="status"><strong>No asset available</strong><p>A video for this experience has not been added yet.</p></div>}
-      <p className="demo-notice">Open this page in a supported headset browser to continue.</p>
+      <div className="media-empty" role="status"><strong>360 experience unavailable</strong><p>A verified 360° asset is not available for this destination yet.</p></div>
     </section>
   )
 }
