@@ -14,6 +14,11 @@ interface LocalUser {
   cardExpiry: string
 }
 
+interface DeferredInstallPrompt extends Event {
+  prompt: () => Promise<void>
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
+}
+
 const localUserKey = 'travolx-user'
 const localCartKey = 'travolx-cart'
 const localPurchasesKey = 'travolx-purchases'
@@ -398,13 +403,21 @@ function ProfilePage({ user, onLogout, darkMode, onToggleTheme }: ProfilePagePro
   )
 }
 
-function InstallPage() {
+interface InstallPageProps {
+  installPrompt: DeferredInstallPrompt | null
+  installMessage: string
+  onInstall: () => void
+}
+
+function InstallPage({ installPrompt, installMessage, onInstall }: InstallPageProps) {
   return (
     <section className="install-guide">
       <p className="eyebrow">Optional install</p><h1>Take the experience with you.</h1>
       <p className="detail-teaser">You can use Travol-X directly in your browser.</p>
-      <h2>Android</h2><p>Open this site in Chrome, open the browser menu, then choose Install app or Add to Home screen.</p>
+      <h2>Android</h2>
+      {installPrompt ? <button className="primary-action" type="button" onClick={onInstall}>Install Travol-X</button> : <p>In Chrome, open the browser menu and choose Install app or Add to Home screen when available.</p>}
       <h2>iPhone or iPad</h2><p>Open this site in Safari, tap Share, then choose Add to Home Screen.</p>
+      {installMessage && <p role="status">{installMessage}</p>}
     </section>
   )
 }
@@ -412,6 +425,8 @@ function InstallPage() {
 function App() {
   const [cartSlugs, setCartSlugs] = useState<string[]>(() => readCart())
   const [user, setUser] = useState<LocalUser | null>(() => readLocalUser())
+  const [installPrompt, setInstallPrompt] = useState<DeferredInstallPrompt | null>(null)
+  const [installMessage, setInstallMessage] = useState('')
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem('travolx-theme') !== 'light')
   const toggleTheme = () => setDarkMode((current) => {
     localStorage.setItem('travolx-theme', current ? 'light' : 'dark')
@@ -420,6 +435,29 @@ function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = darkMode ? 'dark' : 'light'
   }, [darkMode])
+  useEffect(() => {
+    const captureInstallPrompt = (event: Event) => {
+      event.preventDefault()
+      setInstallPrompt(event as DeferredInstallPrompt)
+    }
+    const handleInstalled = () => {
+      setInstallPrompt(null)
+      setInstallMessage('Travol-X is installed.')
+    }
+    window.addEventListener('beforeinstallprompt', captureInstallPrompt)
+    window.addEventListener('appinstalled', handleInstalled)
+    return () => {
+      window.removeEventListener('beforeinstallprompt', captureInstallPrompt)
+      window.removeEventListener('appinstalled', handleInstalled)
+    }
+  }, [])
+  const installApp = async () => {
+    if (!installPrompt) return
+    await installPrompt.prompt()
+    const { outcome } = await installPrompt.userChoice
+    setInstallPrompt(null)
+    setInstallMessage(outcome === 'accepted' ? 'Travol-X is installed.' : 'Install was cancelled. You can use the browser menu later.')
+  }
   const updateCart = (updater: (current: string[]) => string[]) => setCartSlugs((current) => {
     const next = updater(current)
     localStorage.setItem(localCartKey, JSON.stringify(next))
@@ -443,7 +481,7 @@ function App() {
           <Route path="/cart" element={<CartPage cartSlugs={cartSlugs} onRemove={removeFromCart} user={user} />} />
           <Route path="/vr/:slug" element={<VrExperiencePage />} />
           <Route path="/profile" element={<ProfilePage user={user} onLogout={logout} darkMode={darkMode} onToggleTheme={toggleTheme} />} />
-          <Route path="/install" element={<InstallPage />} />
+          <Route path="/install" element={<InstallPage installPrompt={installPrompt} installMessage={installMessage} onInstall={() => void installApp()} />} />
           <Route path="/account" element={<AccountPage onLogin={setUser} initialMode="login" />} />
           <Route path="/register" element={<AccountPage onLogin={setUser} initialMode="register" />} />
           <Route path="*" element={<DestinationDetailPage onAddToCart={addToCart} cartSlugs={cartSlugs} isLoggedIn={user !== null} />} />
