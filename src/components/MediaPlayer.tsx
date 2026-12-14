@@ -30,6 +30,7 @@ function MediaPlayer({ src, title, poster, previewSeconds, paywallHref, paywallL
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(0)
   const [controlsVisible, setControlsVisible] = useState(true)
+  const isLoading = message.toLowerCase().includes('loading') || message.toLowerCase().includes('buffering')
   const videoRef = useRef<HTMLVideoElement>(null)
   const resumePosition = useRef<number | null>(null)
   const hideControlsTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -205,13 +206,13 @@ function MediaPlayer({ src, title, poster, previewSeconds, paywallHref, paywallL
           <source src={src} type="video/mp4" />
           Your browser does not support video playback.
         </video>
-        {!previewComplete && <button className={`player-center-toggle${isPlaying ? ' is-playing' : ''}`} type="button" onClick={() => void togglePlayback()} aria-label={isPlaying ? 'Pause video' : 'Play video'}>{isPlaying ? <Pause size={34} fill="currentColor" /> : <Play size={34} fill="currentColor" />}</button>}
+        {!previewComplete && <button className={`player-center-toggle${isPlaying && !isLoading ? ' is-playing' : ''}${isLoading ? ' is-loading' : ''}`} type="button" onClick={() => isLoading && isPlaying ? void retryPlayback() : void togglePlayback()} aria-label={isLoading ? 'Video loading. Tap to retry' : isPlaying ? 'Pause video' : 'Play video'}>{isLoading ? <span className="loading-indicator" aria-hidden="true" /> : isPlaying ? <Pause size={34} fill="currentColor" /> : <Play size={34} fill="currentColor" />}</button>}
         {previewComplete && <div className="player-paywall" role="status">
           <strong>Preview ended</strong>
           <p>{completionMessage ?? 'Continue to unlock this experience.'}</p>
           {paywallHref && <Link className="player-paywall-link" to={paywallHref} onClick={onPaywallNavigate}>{paywallLabel ?? 'Continue to payment'}</Link>}
         </div>}
-        {!previewComplete && message && <div className="player-inline-status" role="status">{message.includes('loading') || message.includes('Loading') ? <span className="loading-indicator" aria-hidden="true" /> : null}{message}{(message.includes('retry') || message.includes('Retry')) && <button className="player-retry" type="button" onClick={() => void retryPlayback()}>Retry</button>}</div>}
+        {!previewComplete && message && !isLoading && <div className="player-inline-status" role="status">{message}{(message.includes('retry') || message.includes('Retry')) && <button className="player-retry" type="button" onClick={() => void retryPlayback()}>Retry</button>}</div>}
         {!previewComplete && <div className="player-controls" aria-label="Video controls" aria-hidden={!controlsVisible}>
           <div className="player-timeline"><span>{Math.floor(currentTime)}s</span><input aria-label="Video position" type="range" min="0" max={previewSeconds === undefined ? duration : Math.min(duration || previewSeconds, previewSeconds)} step="0.1" value={currentTime} onChange={(event) => seekTo(Number(event.target.value))} /><span>{previewSeconds === undefined ? Math.floor(duration) : Math.min(Math.floor(duration || previewSeconds), previewSeconds)}s</span></div>
           <div className="player-control-buttons">

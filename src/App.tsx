@@ -285,7 +285,8 @@ function VrExperiencePage() {
       <Link className="back-link" to={`/destinations/${destination.slug}`}>← Back to {destination.name}</Link>
       <p className="eyebrow">Quest viewer</p>
       <h1 id="vr-heading">{destination.name}</h1>
-      <div className="media-empty" role="status"><strong>360 experience unavailable</strong><p>A verified 360° asset is not available for this destination yet.</p></div>
+      <p className="detail-teaser">Take a closer look at {destination.name}.</p>
+      <MediaPlayer src={destination.previewVideoUrl} title={`${destination.name} destination preview`} poster={destination.coverUrl} />
     </section>
   )
 }

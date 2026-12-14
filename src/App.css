@@ -123,6 +123,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .player-stage:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .player-center-toggle { position: absolute; top: 50%; left: 50%; display: grid; width: 68px; height: 68px; place-items: center; padding: 0 0 0 4px; border: 1px solid #ffffffa6; border-radius: 50%; background: #101c1fc9; color: #fff; cursor: pointer; transform: translate(-50%, -50%); transition: opacity .2s ease, background .2s ease; }
 .player-center-toggle:hover { background: #101c1fee; }
+.player-center-toggle.is-loading { padding: 0; opacity: .95; }
 .player-center-toggle.is-playing { opacity: 0; }
 .player-stage:not(.player-controls-hidden) .player-center-toggle.is-playing { opacity: .85; }
 .player-stage.player-controls-hidden .player-center-toggle.is-playing { opacity: 0; }
